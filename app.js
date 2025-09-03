@@ -1,36 +1,39 @@
-const express = require('express');
-const path = require('path');
-const cookieParser = require('cookie-parser');
-const db = require('./config/mongoose-connection');
-const ownersRouter = require('./routes/ownerSRouters');
-const usersRouter = require('./routes/usersRouter');
-const productsRouter = require('./routes/productsRouter');
+const cookieParser = require("cookie-parser");
+const path = require("path");
+
+const express = require("express");
+const app = express();
+const db = require("./config/mongoose-connection")
+const indexRoutes = require("./routes/index");
+const ownersRouter = require("./routes/ownersRouter");
+const usersRouter = require("./routes/usersRouter");
+const productsRouter = require("./routes/productsRouter");
+const expressSession = require("express-session");
+const flash = require("connect-flash");
+
+require("dotenv").config();
 
 
 
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(express.static(path.join( __dirname , "public" )));//for static files like images
+app.set("view engine", "ejs");
+app.use(expressSession({
+    resave: false,
+    saveUninitialized: false,
+    secret: process.env.EXPRESS_SESSION_SECRET,
+  }))
+app.use(flash());
 
-const app = express()
-const port = 3000
-const localHost = `http://localhost:${port}`
-
-
-
-
-// middleware
-app.use(express.json())
-app.use(express.urlencoded({extended : true}))
-app.use(express.static(path.join(__dirname , 'public')))
-app.set('view engine' , 'ejs')
-app.use(cookieParser())
-
-
-// routes
-app.use("/owners" , ownersRouter)
-app.use("/users" , usersRouter)
-app.use("/products" , productsRouter)
+app.use("/", indexRoutes)
+app.use("/owners", ownersRouter);
+app.use("/users", usersRouter);
+app.use("/products", productsRouter);
 
 
-// listening to the server
-app.listen(port , ()=>[
-    console.log(`Server is running at ${localHost}`)
-])
+app.listen(3001, (err)=>{
+    if(err) console.log(err);
+    else console.log(`${process.env.EXPRESS_SESSION_SECRET}`);
+});
